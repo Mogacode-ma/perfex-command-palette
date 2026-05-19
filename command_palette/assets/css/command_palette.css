@@ -1,0 +1,101 @@
+#cmdpal-backdrop {
+  position: fixed; inset: 0; z-index: 99999;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: none; align-items: flex-start; justify-content: center;
+  padding-top: 12vh;
+  animation: cmdpal-fade .12s ease-out;
+}
+@keyframes cmdpal-fade { from { opacity: 0; } to { opacity: 1; } }
+body.cmdpal-open { overflow: hidden; }
+
+#cmdpal {
+  width: 640px; max-width: 92vw;
+  background: #fff; border-radius: 12px;
+  box-shadow: 0 24px 80px rgba(0,0,0,.35);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  max-height: 70vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.cmdpal-search {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid #f1f5f9;
+}
+.cmdpal-search i { color: #64748b; font-size: 16px; }
+#cmdpal-input {
+  flex: 1; border: 0; outline: 0;
+  font-size: 16px; line-height: 1.4;
+  color: #0f172a; background: transparent;
+}
+#cmdpal-input::placeholder { color: #94a3b8; }
+.cmdpal-esc {
+  font-size: 10px; padding: 3px 7px; border-radius: 4px;
+  background: #f1f5f9; color: #64748b; font-family: ui-monospace, monospace;
+}
+
+#cmdpal-list { overflow-y: auto; flex: 1; padding: 6px 0; }
+.cmdpal-section {
+  padding: 10px 18px 6px; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .08em;
+  color: #94a3b8; font-weight: 600;
+}
+.cmdpal-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 18px; cursor: pointer;
+  border-left: 3px solid transparent;
+}
+.cmdpal-item.active {
+  background: #eff6ff; border-left-color: #3b82f6;
+}
+.cmdpal-item i {
+  width: 18px; color: #64748b; font-size: 14px; text-align: center;
+}
+.cmdpal-item.active i { color: #3b82f6; }
+.cmdpal-text { flex: 1; min-width: 0; }
+.cmdpal-label {
+  color: #0f172a; font-size: 14px; font-weight: 500;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cmdpal-sub {
+  color: #64748b; font-size: 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.cmdpal-label mark, .cmdpal-sub mark {
+  background: #fef08a; color: inherit; padding: 0 1px; border-radius: 2px;
+}
+.cmdpal-type {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
+  color: #94a3b8; padding: 3px 8px; border: 1px solid #e2e8f0; border-radius: 999px;
+  background: #fff;
+}
+.cmdpal-empty { padding: 24px; text-align: center; color: #94a3b8; font-size: 13px; }
+
+.cmdpal-footer {
+  display: flex; align-items: center; gap: 14px;
+  padding: 8px 16px; border-top: 1px solid #f1f5f9;
+  font-size: 11px; color: #94a3b8;
+}
+.cmdpal-footer kbd {
+  background: #f1f5f9; color: #475569;
+  padding: 2px 6px; border-radius: 4px;
+  font-family: ui-monospace, monospace; font-size: 10px;
+  margin: 0 2px;
+}
+.cmdpal-footer .cmdpal-hint { margin-left: auto; opacity: .7; }
+
+/* Dark mode (Perfex 3 dark theme) */
+.layout-mode-dark #cmdpal {
+  background: #1e293b; color: #e2e8f0;
+}
+.layout-mode-dark .cmdpal-search { border-bottom-color: #334155; }
+.layout-mode-dark #cmdpal-input { color: #f1f5f9; }
+.layout-mode-dark .cmdpal-item.active { background: #1e3a8a; border-left-color: #60a5fa; }
+.layout-mode-dark .cmdpal-label { color: #f1f5f9; }
+.layout-mode-dark .cmdpal-sub, .layout-mode-dark .cmdpal-section { color: #94a3b8; }
+.layout-mode-dark .cmdpal-type { background: #0f172a; border-color: #334155; color: #94a3b8; }
+.layout-mode-dark .cmdpal-footer { border-top-color: #334155; }
+.layout-mode-dark .cmdpal-footer kbd { background: #0f172a; color: #cbd5e1; }
