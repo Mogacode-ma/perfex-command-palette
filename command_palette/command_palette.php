@@ -6,12 +6,12 @@ Description: Linear/Notion-style Cmd+K (Ctrl+K) command palette for Perfex CRM. 
 Author: MogaCode
 Author URI: https://mogacode.ma
 Module URI: https://github.com/onimperium/perfex-command-palette
-Version: 1.0.0
+Version: 1.0.1
 Requires at least: 3.0.0
 */
 
 define('CMDPAL_MODULE_NAME', 'command_palette');
-define('CMDPAL_MODULE_VERSION', '1.0.0');
+define('CMDPAL_MODULE_VERSION', '1.0.1');
 
 hooks()->add_action('admin_init', 'cmdpal_init');
 hooks()->add_action('app_admin_head', 'cmdpal_admin_head');

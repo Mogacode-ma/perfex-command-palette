@@ -1,101 +1,262 @@
+/* ============================================================
+   Command Palette — Raycast/Linear-inspired UI
+   ============================================================ */
+
 #cmdpal-backdrop {
   position: fixed; inset: 0; z-index: 99999;
-  background: rgba(15, 23, 42, 0.55);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background: rgba(2, 6, 23, 0.45);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
   display: none; align-items: flex-start; justify-content: center;
-  padding-top: 12vh;
-  animation: cmdpal-fade .12s ease-out;
+  padding-top: 14vh;
+  animation: cmdpal-fadein .14s cubic-bezier(.4,0,.2,1);
 }
-@keyframes cmdpal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cmdpal-fadein { from { opacity: 0; } to { opacity: 1; } }
 body.cmdpal-open { overflow: hidden; }
 
 #cmdpal {
-  width: 640px; max-width: 92vw;
-  background: #fff; border-radius: 12px;
-  box-shadow: 0 24px 80px rgba(0,0,0,.35);
+  width: 620px; max-width: 92vw;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, .04),
+    0 8px 24px rgba(15, 23, 42, .08),
+    0 24px 64px rgba(15, 23, 42, .25);
   overflow: hidden;
   display: flex; flex-direction: column;
-  max-height: 70vh;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  max-height: 64vh;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  font-feature-settings: "cv11", "ss01", "ss03";
+  animation: cmdpal-slidein .18s cubic-bezier(.4,0,.2,1);
+}
+@keyframes cmdpal-slidein {
+  from { opacity: 0; transform: translateY(-8px) scale(.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* ---------- Search ---------- */
 .cmdpal-search {
   display: flex; align-items: center; gap: 12px;
-  padding: 14px 18px;
-  border-bottom: 1px solid #f1f5f9;
+  padding: 16px 18px;
+  border-bottom: 1px solid rgba(15, 23, 42, .06);
 }
-.cmdpal-search i { color: #64748b; font-size: 16px; }
+.cmdpal-search > i {
+  color: #94a3b8; font-size: 15px;
+  flex-shrink: 0;
+}
 #cmdpal-input {
   flex: 1; border: 0; outline: 0;
-  font-size: 16px; line-height: 1.4;
+  font-size: 15px; line-height: 1.5;
   color: #0f172a; background: transparent;
+  font-weight: 400;
+  letter-spacing: -0.005em;
 }
-#cmdpal-input::placeholder { color: #94a3b8; }
+#cmdpal-input::placeholder { color: #94a3b8; font-weight: 400; }
 .cmdpal-esc {
-  font-size: 10px; padding: 3px 7px; border-radius: 4px;
-  background: #f1f5f9; color: #64748b; font-family: ui-monospace, monospace;
+  font-size: 10px; padding: 3px 7px; border-radius: 5px;
+  background: rgba(15, 23, 42, .05);
+  color: #64748b;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-weight: 600;
+  border: 1px solid rgba(15, 23, 42, .04);
+  border-bottom-width: 2px;
 }
 
-#cmdpal-list { overflow-y: auto; flex: 1; padding: 6px 0; }
-.cmdpal-section {
-  padding: 10px 18px 6px; font-size: 11px;
-  text-transform: uppercase; letter-spacing: .08em;
-  color: #94a3b8; font-weight: 600;
+/* ---------- List ---------- */
+#cmdpal-list {
+  overflow-y: auto; flex: 1;
+  padding: 6px 6px 8px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(15, 23, 42, .15) transparent;
 }
+#cmdpal-list::-webkit-scrollbar { width: 6px; }
+#cmdpal-list::-webkit-scrollbar-thumb { background: rgba(15, 23, 42, .15); border-radius: 3px; }
+#cmdpal-list::-webkit-scrollbar-track { background: transparent; }
+
+.cmdpal-section {
+  padding: 12px 14px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+}
+
 .cmdpal-item {
   display: flex; align-items: center; gap: 12px;
-  padding: 10px 18px; cursor: pointer;
-  border-left: 3px solid transparent;
+  padding: 9px 12px;
+  cursor: pointer;
+  border-radius: 8px;
+  margin: 1px 0;
+  transition: background-color .08s ease;
 }
+.cmdpal-item:hover { background: rgba(15, 23, 42, .035); }
 .cmdpal-item.active {
-  background: #eff6ff; border-left-color: #3b82f6;
+  background: #f1f5f9;
 }
-.cmdpal-item i {
-  width: 18px; color: #64748b; font-size: 14px; text-align: center;
+.cmdpal-item.active .cmdpal-label,
+.cmdpal-item.active .cmdpal-icon i {
+  color: #0f172a;
 }
-.cmdpal-item.active i { color: #3b82f6; }
+
+.cmdpal-icon {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  background: rgba(15, 23, 42, .04);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.cmdpal-icon i { color: #64748b; font-size: 13px; }
+.cmdpal-item[data-type="invoice"]    .cmdpal-icon { background: rgba(34, 197, 94, .1); }
+.cmdpal-item[data-type="invoice"]    .cmdpal-icon i { color: #15803d; }
+.cmdpal-item[data-type="estimate"]   .cmdpal-icon { background: rgba(59, 130, 246, .1); }
+.cmdpal-item[data-type="estimate"]   .cmdpal-icon i { color: #1d4ed8; }
+.cmdpal-item[data-type="client"]     .cmdpal-icon { background: rgba(168, 85, 247, .1); }
+.cmdpal-item[data-type="client"]     .cmdpal-icon i { color: #7e22ce; }
+.cmdpal-item[data-type="project"]    .cmdpal-icon { background: rgba(245, 158, 11, .1); }
+.cmdpal-item[data-type="project"]    .cmdpal-icon i { color: #b45309; }
+.cmdpal-item[data-type="task"]       .cmdpal-icon { background: rgba(6, 182, 212, .1); }
+.cmdpal-item[data-type="task"]       .cmdpal-icon i { color: #0e7490; }
+.cmdpal-item[data-type="ticket"]     .cmdpal-icon { background: rgba(244, 63, 94, .1); }
+.cmdpal-item[data-type="ticket"]     .cmdpal-icon i { color: #be123c; }
+.cmdpal-item[data-type="lead"]       .cmdpal-icon { background: rgba(249, 115, 22, .1); }
+.cmdpal-item[data-type="lead"]       .cmdpal-icon i { color: #c2410c; }
+.cmdpal-item[data-type="contract"]   .cmdpal-icon { background: rgba(20, 184, 166, .1); }
+.cmdpal-item[data-type="contract"]   .cmdpal-icon i { color: #0f766e; }
+.cmdpal-item[data-type="expense"]    .cmdpal-icon { background: rgba(239, 68, 68, .1); }
+.cmdpal-item[data-type="expense"]    .cmdpal-icon i { color: #b91c1c; }
+.cmdpal-item[data-type="action"]     .cmdpal-icon,
+.cmdpal-item[data-type="nav"]        .cmdpal-icon { background: rgba(99, 102, 241, .1); }
+.cmdpal-item[data-type="action"]     .cmdpal-icon i,
+.cmdpal-item[data-type="nav"]        .cmdpal-icon i { color: #4338ca; }
+
 .cmdpal-text { flex: 1; min-width: 0; }
 .cmdpal-label {
-  color: #0f172a; font-size: 14px; font-weight: 500;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #0f172a;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
 }
 .cmdpal-sub {
-  color: #64748b; font-size: 12px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: #64748b;
+  font-size: 12px;
+  margin-top: 1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.4;
 }
 .cmdpal-label mark, .cmdpal-sub mark {
-  background: #fef08a; color: inherit; padding: 0 1px; border-radius: 2px;
+  background: transparent;
+  color: #2563eb;
+  font-weight: 600;
+  padding: 0;
 }
-.cmdpal-type {
-  font-size: 10px; text-transform: uppercase; letter-spacing: .06em;
-  color: #94a3b8; padding: 3px 8px; border: 1px solid #e2e8f0; border-radius: 999px;
+.cmdpal-item.active .cmdpal-label mark,
+.cmdpal-item.active .cmdpal-sub mark { color: #1d4ed8; }
+
+.cmdpal-shortcut {
+  display: none;
+  align-items: center; gap: 4px;
+  font-size: 11px;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+.cmdpal-item.active .cmdpal-shortcut {
+  display: flex;
+}
+.cmdpal-shortcut kbd {
   background: #fff;
+  border: 1px solid rgba(15, 23, 42, .08);
+  border-bottom-width: 2px;
+  padding: 1px 5px; border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px;
+  color: #64748b;
+  line-height: 1.4;
+  min-width: 16px; text-align: center;
 }
-.cmdpal-empty { padding: 24px; text-align: center; color: #94a3b8; font-size: 13px; }
 
+.cmdpal-empty {
+  padding: 40px 20px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* ---------- Footer ---------- */
 .cmdpal-footer {
-  display: flex; align-items: center; gap: 14px;
-  padding: 8px 16px; border-top: 1px solid #f1f5f9;
-  font-size: 11px; color: #94a3b8;
+  display: flex; align-items: center; gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(15, 23, 42, .06);
+  background: #fafafa;
+  font-size: 11px;
+  color: #64748b;
 }
+.cmdpal-footer span { display: inline-flex; align-items: center; gap: 5px; }
 .cmdpal-footer kbd {
-  background: #f1f5f9; color: #475569;
-  padding: 2px 6px; border-radius: 4px;
-  font-family: ui-monospace, monospace; font-size: 10px;
-  margin: 0 2px;
+  background: #fff;
+  color: #475569;
+  padding: 1px 5px; border-radius: 4px;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 10px;
+  border: 1px solid rgba(15, 23, 42, .08);
+  border-bottom-width: 2px;
+  min-width: 16px; text-align: center;
+  line-height: 1.4;
 }
-.cmdpal-footer .cmdpal-hint { margin-left: auto; opacity: .7; }
+.cmdpal-footer .cmdpal-hint { margin-left: auto; opacity: .7; font-size: 10.5px; }
 
-/* Dark mode (Perfex 3 dark theme) */
+/* ============================================================
+   Dark mode (Perfex 3 .layout-mode-dark)
+   ============================================================ */
 .layout-mode-dark #cmdpal {
-  background: #1e293b; color: #e2e8f0;
+  background: #0f172a;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .06),
+    0 8px 24px rgba(0, 0, 0, .4),
+    0 24px 64px rgba(0, 0, 0, .6);
 }
-.layout-mode-dark .cmdpal-search { border-bottom-color: #334155; }
+.layout-mode-dark .cmdpal-search { border-bottom-color: rgba(255, 255, 255, .06); }
+.layout-mode-dark .cmdpal-search > i { color: #64748b; }
 .layout-mode-dark #cmdpal-input { color: #f1f5f9; }
-.layout-mode-dark .cmdpal-item.active { background: #1e3a8a; border-left-color: #60a5fa; }
+.layout-mode-dark #cmdpal-input::placeholder { color: #64748b; }
+.layout-mode-dark .cmdpal-esc { background: rgba(255, 255, 255, .04); color: #94a3b8; border-color: rgba(255, 255, 255, .04); }
+
+.layout-mode-dark .cmdpal-item:hover { background: rgba(255, 255, 255, .03); }
+.layout-mode-dark .cmdpal-item.active { background: rgba(255, 255, 255, .06); }
 .layout-mode-dark .cmdpal-label { color: #f1f5f9; }
-.layout-mode-dark .cmdpal-sub, .layout-mode-dark .cmdpal-section { color: #94a3b8; }
-.layout-mode-dark .cmdpal-type { background: #0f172a; border-color: #334155; color: #94a3b8; }
-.layout-mode-dark .cmdpal-footer { border-top-color: #334155; }
-.layout-mode-dark .cmdpal-footer kbd { background: #0f172a; color: #cbd5e1; }
+.layout-mode-dark .cmdpal-sub { color: #94a3b8; }
+.layout-mode-dark .cmdpal-section { color: #64748b; }
+.layout-mode-dark .cmdpal-icon { background: rgba(255, 255, 255, .04); }
+
+.layout-mode-dark .cmdpal-shortcut kbd {
+  background: rgba(255, 255, 255, .04);
+  border-color: rgba(255, 255, 255, .06);
+  color: #94a3b8;
+}
+.layout-mode-dark .cmdpal-footer {
+  border-top-color: rgba(255, 255, 255, .06);
+  background: #1e293b;
+  color: #64748b;
+}
+.layout-mode-dark .cmdpal-footer kbd {
+  background: rgba(255, 255, 255, .04);
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, .06);
+}
+.layout-mode-dark .cmdpal-label mark,
+.layout-mode-dark .cmdpal-sub mark { color: #60a5fa; }
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 640px) {
+  #cmdpal-backdrop { padding-top: 8vh; }
+  #cmdpal { width: 94vw; max-height: 80vh; }
+  .cmdpal-footer .cmdpal-hint { display: none; }
+}
