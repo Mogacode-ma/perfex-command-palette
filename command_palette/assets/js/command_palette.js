@@ -3,7 +3,21 @@
 
   var backdrop, input, list, currentIndex = 0, items = [];
   var fetchTimer = null, lastQuery = '', abortCtrl = null;
-  var LS_RECENT = 'cmdpal_recent';
+  var recentCache = null;
+
+  // Shortcut configuration: parses CMDPAL_SHORTCUT into a matcher fn.
+  var SHORTCUT = (window.CMDPAL_SHORTCUT || 'cmd_k');
+  function matchesShortcut(e) {
+    var k = (e.key || '').toLowerCase();
+    switch (SHORTCUT) {
+      case 'cmd_k':      return (e.metaKey || e.ctrlKey) && k === 'k';
+      case 'cmd_p':      return (e.metaKey || e.ctrlKey) && k === 'p';
+      case 'alt_k':      return e.altKey && k === 'k';
+      case 'alt_space':  return e.altKey && (k === ' ' || e.code === 'Space');
+      case 'ctrl_space': return e.ctrlKey && (k === ' ' || e.code === 'Space');
+      default:           return (e.metaKey || e.ctrlKey) && k === 'k';
+    }
+  }
 
   function ready(fn) {
     if (document.readyState !== 'loading') fn();
@@ -16,7 +30,7 @@
     input.value = '';
     lastQuery = '';
     setTimeout(function () { input.focus(); }, 10);
-    renderResults(buildRecent());
+    loadRecent().then(function (recent) { renderResults(buildRecent(recent)); });
   }
 
   function close() {
@@ -24,18 +38,24 @@
     document.body.classList.remove('cmdpal-open');
   }
 
-  function buildRecent() {
-    var recent = [];
-    try { recent = JSON.parse(localStorage.getItem(LS_RECENT) || '[]'); } catch (e) {}
-    if (!recent.length) {
+  function loadRecent() {
+    if (recentCache) return Promise.resolve(recentCache);
+    return fetch(window.CMDPAL_RECENT_URL, { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (data) { recentCache = Array.isArray(data) ? data : []; return recentCache; })
+      .catch(function () { return []; });
+  }
+
+  function buildRecent(recent) {
+    if (!recent || !recent.length) {
       return [{ _section: 'Tip' }, {
         type: 'action', icon: 'fa-solid fa-magnifying-glass',
         label: 'Start typing to search across the CRM',
-        sub: 'Clients · invoices · estimates · projects · tasks · tickets · leads…',
+        sub:   'Clients · invoices · estimates · projects · tasks · tickets · leads',
         url: ''
       }];
     }
-    return [{ _section: 'Recent' }].concat(recent.slice(0, 6));
+    return [{ _section: 'Recent' }].concat(recent.slice(0, 8));
   }
 
   function escape(s) {
@@ -78,7 +98,7 @@
       row.dataset.url = r.url || '';
       row.dataset.idx = items.length;
       row.innerHTML =
-        '<div class="cmdpal-icon"><i class="' + (r.icon || 'fa-solid fa-circle') + '"></i></div>' +
+        '<div class="cmdpal-icon"><i class="' + escape(r.icon || 'fa-solid fa-circle') + '"></i></div>' +
         '<div class="cmdpal-text">' +
           '<div class="cmdpal-label">' + highlight(r.label || '', lastQuery) + '</div>' +
           (r.sub ? '<div class="cmdpal-sub">' + highlight(r.sub, lastQuery) + '</div>' : '') +
@@ -108,12 +128,16 @@
   function activate(data) {
     var sel = data || (items[currentIndex] && items[currentIndex].data);
     if (!sel || !sel.url) return;
+    // Track server-side (fire-and-forget) so it shows in Recent for all sessions
     try {
-      var recent = JSON.parse(localStorage.getItem(LS_RECENT) || '[]');
-      recent = recent.filter(function (r) { return r.url !== sel.url; });
-      recent.unshift(sel);
-      localStorage.setItem(LS_RECENT, JSON.stringify(recent.slice(0, 10)));
+      fetch(window.CMDPAL_TRACK_URL, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: sel.url, label: sel.label, sub: sel.sub, type: sel.type, icon: sel.icon })
+      });
     } catch (e) {}
+    recentCache = null; // invalidate so next open reloads
     close();
     window.location.href = sel.url;
   }
@@ -132,15 +156,14 @@
           renderResults([]);
           return;
         }
-        // Group results by type for visual hierarchy
         var groups = {};
-        var order = ['client', 'invoice', 'estimate', 'proposal', 'credit_note', 'project', 'task', 'ticket', 'lead', 'contract', 'expense', 'action', 'nav'];
+        var order = ['client','invoice','estimate','proposal','credit_note','project','task','ticket','lead','contract','expense','action','nav'];
         var labels = {
-          client: 'Clients', invoice: 'Invoices', estimate: 'Estimates',
-          proposal: 'Proposals', credit_note: 'Credit notes',
-          project: 'Projects', task: 'Tasks', ticket: 'Tickets',
-          lead: 'Leads', contract: 'Contracts', expense: 'Expenses',
-          action: 'Actions', nav: 'Navigation'
+          client:'Clients', invoice:'Invoices', estimate:'Estimates',
+          proposal:'Proposals', credit_note:'Credit notes',
+          project:'Projects', task:'Tasks', ticket:'Tickets',
+          lead:'Leads', contract:'Contracts', expense:'Expenses',
+          action:'Actions', nav:'Navigation'
         };
         data.forEach(function (r) {
           var k = r.type || 'other';
@@ -151,6 +174,13 @@
         order.forEach(function (k) {
           if (groups[k] && groups[k].length) {
             flat.push({ _section: labels[k] || k });
+            flat = flat.concat(groups[k]);
+          }
+        });
+        // Catch unknown types (from cmdpal_extra_results hook)
+        Object.keys(groups).forEach(function (k) {
+          if (order.indexOf(k) === -1) {
+            flat.push({ _section: labels[k] || (k.charAt(0).toUpperCase() + k.slice(1)) });
             flat = flat.concat(groups[k]);
           }
         });
@@ -165,7 +195,7 @@
     if (fetchTimer) clearTimeout(fetchTimer);
     if (q.length === 0) {
       lastQuery = '';
-      renderResults(buildRecent());
+      loadRecent().then(function (recent) { renderResults(buildRecent(recent)); });
       return;
     }
     if (q.length < 2) {
@@ -178,8 +208,7 @@
   function onKey(e) {
     var isOpen = backdrop.style.display !== 'none';
     var key = e.key || '';
-    var meta = e.metaKey || e.ctrlKey;
-    if (meta && (key === 'k' || key === 'K')) {
+    if (matchesShortcut(e)) {
       e.preventDefault();
       isOpen ? close() : open();
       return;

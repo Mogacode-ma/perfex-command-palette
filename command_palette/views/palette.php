@@ -17,4 +17,7 @@
 </div>
 <script>
   window.CMDPAL_SEARCH_URL = "<?= admin_url('command_palette/search'); ?>";
+  window.CMDPAL_RECENT_URL = "<?= admin_url('command_palette/recent'); ?>";
+  window.CMDPAL_TRACK_URL  = "<?= admin_url('command_palette/track'); ?>";
+  window.CMDPAL_SHORTCUT   = "<?= htmlspecialchars($shortcut ?? 'cmd_k'); ?>";
 </script>
